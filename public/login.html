@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STAR-UP - Iniciar Sesión</title>
+<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-page">
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <img src="logo.jpeg" alt="STAR-UP" class="auth-logo">
+      <h1>STAR-UP</h1>
+      <p>Inicia sesión para continuar</p>
+    </div>
+    <form id="loginForm" onsubmit="return doLogin(event)">
+      <div class="form-group">
+        <label><i class="fas fa-envelope"></i> Correo electrónico</label>
+        <input type="email" id="loginEmail" required placeholder="tu@email.com">
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-lock"></i> Contraseña</label>
+        <input type="password" id="loginPassword" required placeholder="Tu contraseña">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</button>
+    </form>
+    <div class="auth-demo-accounts">
+      <p><strong>Cuentas de demostración:</strong></p>
+      <button class="btn btn-small btn-outline" onclick="demoLogin('comprador')">
+        <i class="fas fa-user"></i> Comprador Demo
+      </button>
+      <button class="btn btn-small btn-outline" onclick="demoLogin('vendedor')">
+        <i class="fas fa-store"></i> Vendedor Demo
+      </button>
+    </div>
+    <p class="auth-link">No tienes cuenta? <a href="register.html">Regístrate</a></p>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+<script>
+function doLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  const user = STARUP.users.find(u => u.email === email && u.password === password);
+  if (user) {
+    setUser(user);
+    showToast('Bienvenido, ' + user.name);
+    window.location.href = user.role === 'vendedor' ? 'vendedor.html' : 'dashboard.html';
+  } else {
+    showToast('Credenciales incorrectas', 'error');
+  }
+  return false;
+}
+function demoLogin(role) {
+  if (role === 'comprador') {
+    const user = { id: 'demo-buyer', name: 'Juan Comprador', email: 'juan@demo.com', role: 'comprador', password: 'demo' };
+    STARUP.users.push(user);
+    setUser(user);
+    showToast('Iniciado como comprador demo');
+    window.location.href = 'dashboard.html';
+  } else {
+    const user = { id: 'demo-seller', name: 'Frutas Frescas Martínez', email: 'carlos@frutas.com', role: 'vendedor', password: 'demo', sellerId: 'v1' };
+    STARUP.users.push(user);
+    setUser(user);
+    showToast('Iniciado como vendedor demo');
+    window.location.href = 'vendedor.html';
+  }
+}
+</script>
+</body>
+</html>

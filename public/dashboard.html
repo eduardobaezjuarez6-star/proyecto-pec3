@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STAR-UP - Panel</title>
+<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <i class="fas fa-star brand-icon"></i>
+    <span>STAR-UP</span>
+  </a>
+  <div class="nav-links" id="navLinks"></div>
+  <div class="nav-auth" id="navAuth"></div>
+</nav>
+
+<main class="dashboard">
+  <h1><i class="fas fa-th-large"></i> Mi Panel</h1>
+  <div class="dashboard-grid">
+    <div class="dashboard-card">
+      <i class="fas fa-shopping-bag"></i>
+      <h3>Mis Pedidos</h3>
+      <p id="dashOrderCount">0</p>
+      <a href="#" onclick="showDashSection('orders')" class="btn btn-small">Ver</a>
+    </div>
+    <div class="dashboard-card">
+      <i class="fas fa-heart"></i>
+      <h3>Favoritos</h3>
+      <p>0</p>
+      <a href="tienda.html" class="btn btn-small">Explorar</a>
+    </div>
+    <div class="dashboard-card">
+      <i class="fas fa-store"></i>
+      <h3>Ir a Tienda</h3>
+      <p>Descubre productos</p>
+      <a href="tienda.html" class="btn btn-small">Comprar</a>
+    </div>
+  </div>
+  <section class="dashboard-orders" id="ordersSection">
+    <h2><i class="fas fa-clipboard-list"></i> Mis Pedidos</h2>
+    <div id="ordersList"></div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+<script>
+function showDashSection(s) {
+  if (s === 'orders') {
+    document.getElementById('ordersSection').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+</script>
+</body>
+</html>

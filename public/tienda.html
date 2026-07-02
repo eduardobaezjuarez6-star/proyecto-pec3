@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STAR-UP - Tienda</title>
+<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <i class="fas fa-star brand-icon"></i>
+    <span>STAR-UP</span>
+  </a>
+  <div class="nav-links" id="navLinks"></div>
+  <div class="nav-auth" id="navAuth"></div>
+</nav>
+
+<main class="store-main">
+  <aside class="store-sidebar">
+    <div class="sidebar-search">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Buscar productos..." oninput="filterProducts()">
+    </div>
+    <div class="sidebar-filters">
+      <h3><i class="fas fa-filter"></i> Categorías</h3>
+      <div id="categoryFilterContainer"></div>
+    </div>
+    <div class="sidebar-sellers">
+      <h3><i class="fas fa-store"></i> Vendedores</h3>
+      <div id="sellersList"></div>
+    </div>
+  </aside>
+  
+  <section class="store-content">
+    <div class="store-header">
+      <h1><i class="fas fa-store"></i> Mercado Digital</h1>
+      <p id="resultCount">Mostrando todos los productos</p>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </section>
+</main>
+
+<!-- Product Detail Modal -->
+<div class="modal" id="productDetailModal">
+  <div class="modal-content modal-xlarge">
+    <button class="modal-close" onclick="closeModal('productDetailModal')"><i class="fas fa-times"></i></button>
+    <div id="productDetailContent"></div>
+  </div>
+</div>
+
+<!-- Seller Profile Modal -->
+<div class="modal" id="sellerProfileModal">
+  <div class="modal-content modal-xlarge">
+    <button class="modal-close" onclick="closeModal('sellerProfileModal')"><i class="fas fa-times"></i></button>
+    <div id="sellerProfileContent"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+<script>
+function initSellersList() {
+  const container = document.getElementById('sellersList');
+  if (!container) return;
+  let html = '';
+  VENDEDORES.forEach(s => {
+    const status = getSellerTodayStatus(s);
+    const count = STARUP.products.filter(p => p.sellerId === s.id).length;
+    html += `
+      <div class="seller-mini-item" onclick="showSellerProfile('${s.id}')">
+        <img src="${s.image}" alt="${s.name}">
+        <div>
+          <strong>${s.name}</strong>
+          <span class="seller-status ${status.class}"><i class="fas fa-clock"></i> ${status.text}</span>
+          <small>${count} productos</small>
+        </div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+document.addEventListener('DOMContentLoaded', initSellersList);
+</script>
+</body>
+</html>

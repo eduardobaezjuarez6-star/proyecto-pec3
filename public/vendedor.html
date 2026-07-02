@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STAR-UP - Panel Vendedor</title>
+<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <i class="fas fa-star brand-icon"></i>
+    <span>STAR-UP</span>
+  </a>
+  <div class="nav-user">
+    <span id="userName"></span>
+    <span class="role-badge role-vendedor">Vendedor</span>
+    <button class="btn btn-small btn-outline" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+  </div>
+</nav>
+
+<main class="seller-main">
+  <aside class="seller-sidebar">
+    <div class="seller-stats">
+      <div class="stat-card">
+        <i class="fas fa-box"></i>
+        <div><span class="stat-value" id="statProducts">0</span><span class="stat-label">Productos</span></div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-shopping-bag"></i>
+        <div><span class="stat-value" id="statOrders">0</span><span class="stat-label">Pedidos</span></div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-dollar-sign"></i>
+        <div><span class="stat-value" id="statRevenue">$0</span><span class="stat-label">Ingresos</span></div>
+      </div>
+    </div>
+    <nav class="seller-nav">
+      <button class="nav-item active" data-section="products" onclick="showSellerSection('products')"><i class="fas fa-boxes"></i> Mis Productos</button>
+      <button class="nav-item" data-section="orders" onclick="showSellerSection('orders')"><i class="fas fa-clipboard-list"></i> Pedidos</button>
+      <button class="nav-item" data-section="add" onclick="showSellerSection('add')"><i class="fas fa-plus-circle"></i> Agregar</button>
+      <button class="nav-item" data-section="profile" onclick="showSellerSection('profile')"><i class="fas fa-user"></i> Mi Perfil</button>
+    </nav>
+  </aside>
+
+  <section class="seller-content">
+    <div class="seller-section active" id="productsSection">
+      <div class="section-header">
+        <h2><i class="fas fa-boxes"></i> Mis Productos</h2>
+        <button class="btn btn-primary" onclick="showSellerSection('add')"><i class="fas fa-plus"></i> Nuevo</button>
+      </div>
+      <div class="products-table-container">
+        <table class="products-table">
+          <thead><tr><th>Imagen</th><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Ventas</th><th>Acciones</th></tr></thead>
+          <tbody id="sellerProductsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="seller-section" id="ordersSection">
+      <div class="section-header">
+        <h2><i class="fas fa-clipboard-list"></i> Pedidos Recibidos</h2>
+      </div>
+      <div class="orders-filters">
+        <button class="filter-btn active" data-filter="all">Todos</button>
+        <button class="filter-btn" data-filter="pendiente">Pendientes</button>
+        <button class="filter-btn" data-filter="enviado">Enviados</button>
+      </div>
+      <div class="orders-list" id="sellerOrdersList"></div>
+    </div>
+
+    <div class="seller-section" id="addSection">
+      <div class="section-header"><h2><i class="fas fa-plus-circle"></i> Agregar Producto</h2></div>
+      <form id="addProductForm" class="product-form" onsubmit="return addProduct(event)">
+        <div class="form-row">
+          <div class="form-group"><label><i class="fas fa-tag"></i> Nombre</label><input type="text" id="prodName" required></div>
+          <div class="form-group">
+            <label><i class="fas fa-folder"></i> Categoría</label>
+            <select id="prodCategory" required>
+              <option value="">Seleccionar...</option>
+              <option value="frutas">Frutas</option>
+              <option value="verduras">Verduras</option>
+              <option value="abarrotes">Abarrotes</option>
+              <option value="papeleria">Papelería</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label><i class="fas fa-dollar-sign"></i> Precio</label><input type="number" id="prodPrice" step="0.01" min="0" required></div>
+          <div class="form-group"><label><i class="fas fa-cubes"></i> Stock</label><input type="number" id="prodStock" min="0" required></div>
+        </div>
+        <div class="form-group"><label><i class="fas fa-align-left"></i> Descripción</label><textarea id="prodDescription" rows="4" required></textarea></div>
+        <div class="form-group">
+          <label><i class="fas fa-image"></i> URL de Imagen</label>
+          <input type="url" id="prodImage" placeholder="https://..." required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="showSellerSection('products')"><i class="fas fa-times"></i> Cancelar</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Publicar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="seller-section" id="profileSection">
+      <div class="section-header"><h2><i class="fas fa-user"></i> Mi Perfil de Vendedor</h2></div>
+      <div id="sellerProfileView"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Edit Modal -->
+<div class="modal" id="editProductModal">
+  <div class="modal-content modal-large">
+    <button class="modal-close" onclick="closeModal('editProductModal')"><i class="fas fa-times"></i></button>
+    <h2><i class="fas fa-edit"></i> Editar Producto</h2>
+    <form id="editProductForm" onsubmit="return saveEdit(event)">
+      <input type="hidden" id="editProductId">
+      <div class="form-row">
+        <div class="form-group"><label>Nombre</label><input type="text" id="editProdName" required></div>
+        <div class="form-group">
+          <label>Categoría</label>
+          <select id="editProdCategory" required>
+            <option value="frutas">Frutas</option>
+            <option value="verduras">Verduras</option>
+            <option value="abarrotes">Abarrotes</option>
+            <option value="papeleria">Papelería</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Precio</label><input type="number" id="editProdPrice" step="0.01" min="0" required></div>
+        <div class="form-group"><label>Stock</label><input type="number" id="editProdStock" min="0" required></div>
+      </div>
+      <div class="form-group"><label>Descripción</label><textarea id="editProdDescription" rows="4" required></textarea></div>
+      <div class="form-group"><label>URL de Imagen</label><input type="url" id="editProdImage" required></div>
+      <div id="editImagePreview" style="margin-bottom:1rem;"></div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editProductModal')"><i class="fas fa-times"></i> Cancelar</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+<script>
+function addProduct(e) {
+  e.preventDefault();
+  const user = getUser();
+  if (!user) return false;
+  const p = {
+    id: Date.now(),
+    name: document.getElementById('prodName').value,
+    category: document.getElementById('prodCategory').value,
+    price: parseFloat(document.getElementById('prodPrice').value),
+    stock: parseInt(document.getElementById('prodStock').value),
+    description: document.getElementById('prodDescription').value,
+    image: document.getElementById('prodImage').value || 'https://via.placeholder.com/400',
+    sellerId: user.sellerId || 'v1',
+    sales: 0
+  };
+  STARUP.products.push(p);
+  save();
+  showToast('Producto publicado');
+  e.target.reset();
+  showSellerSection('products');
+  renderVendedorProducts(user.sellerId || 'v1');
+  updateVendedorStats(user.sellerId || 'v1');
+  return false;
+}
+function saveEdit(e) {
+  e.preventDefault();
+  const id = parseInt(document.getElementById('editProductId').value);
+  const p = getProduct(id);
+  if (!p) return false;
+  p.name = document.getElementById('editProdName').value;
+  p.category = document.getElementById('editProdCategory').value;
+  p.price = parseFloat(document.getElementById('editProdPrice').value);
+  p.stock = parseInt(document.getElementById('editProdStock').value);
+  p.description = document.getElementById('editProdDescription').value;
+  p.image = document.getElementById('editProdImage').value;
+  save();
+  closeModal('editProductModal');
+  showToast('Producto actualizado');
+  const user = getUser();
+  renderVendedorProducts(user.sellerId || 'v1');
+  return false;
+}
+function renderSellerProfile() {
+  const user = getUser();
+  if (!user) return;
+  const seller = getSeller(user.sellerId || 'v1');
+  if (!seller) return;
+  const container = document.getElementById('sellerProfileView');
+  if (!container) return;
+  const status = getSellerTodayStatus(seller);
+  const days = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+  const dayNames = { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado', domingo: 'Domingo' };
+  const today = days[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1];
+  let scheduleRows = '';
+  days.forEach(d => {
+    const isToday = d === today;
+    scheduleRows += `
+      <tr class="${isToday ? 'today-row' : ''}">
+        <td><strong>${dayNames[d]}</strong> ${isToday ? '<span class="today-badge">Hoy</span>' : ''}</td>
+        <td class="${seller.scheduleDetails[d] === 'Cerrado' ? 'closed-text' : 'open-text'}">${seller.scheduleDetails[d]}</td>
+      </tr>
+    `;
+  });
+  container.innerHTML = `
+    <div class="seller-profile-card">
+      <div class="seller-profile-top">
+        <img src="${seller.image}" alt="${seller.name}" class="seller-avatar-large">
+        <div>
+          <h3>${seller.name}</h3>
+          <p><i class="fas fa-user"></i> ${seller.owner}</p>
+          <div class="seller-rating">${renderStars(seller.rating)} <span>${seller.rating} (${seller.reviews} reseñas)</span></div>
+          <span class="seller-status ${status.class}"><i class="fas fa-clock"></i> ${status.text}</span>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-card"><i class="fas fa-map-marker-alt"></i><div><label>Dirección</label><p>${seller.address}</p></div></div>
+        <div class="info-card"><i class="fas fa-phone"></i><div><label>Teléfono</label><p>${seller.phone}</p></div></div>
+        <div class="info-card"><i class="fas fa-envelope"></i><div><label>Email</label><p>${seller.email}</p></div></div>
+        <div class="info-card"><i class="fas fa-info-circle"></i><div><label>Descripción</label><p>${seller.description}</p></div></div>
+      </div>
+      <h4><i class="fas fa-clock"></i> Horarios de Atención</h4>
+      <table class="schedule-table">
+        <thead><tr><th>Día</th><th>Horario</th></tr></thead>
+        <tbody>${scheduleRows}</tbody>
+      </table>
+    </div>
+  `;
+}
+const origShowSection = showSellerSection;
+showSellerSection = function(section) {
+  document.querySelectorAll('.seller-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(section + 'Section')?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.section === section));
+  if (section === 'profile') renderSellerProfile();
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      const filter = this.dataset.filter;
+      const user = getUser();
+      if (!user) return;
+      const sellerId = user.sellerId || 'v1';
+      const container = document.getElementById('sellerOrdersList');
+      if (!container) return;
+      let orders = STARUP.orders.filter(o => o.items.some(i => {
+        const p = getProduct(i.productId);
+        return p && p.sellerId === sellerId;
+      }));
+      if (filter !== 'all') {
+        orders = orders.filter(o => o.status === filter);
+      }
+      if (orders.length === 0) {
+        container.innerHTML = `<div class="empty-state"><i class="fas fa-clipboard-list"></i><h3>No hay pedidos ${filter !== 'all' ? 'con este filtro' : 'aún'}</h3></div>`;
+        return;
+      }
+      let html = '';
+      orders.forEach(order => {
+        const date = new Date(order.date).toLocaleDateString('es-MX');
+        let items = 0;
+        let total = 0;
+        order.items.forEach(i => {
+          const p = getProduct(i.productId);
+          if (p && p.sellerId === sellerId) { items += i.qty; total += p.price * i.qty; }
+        });
+        const statusLabels = { pendiente: 'Pendiente', enviado: 'Enviado', entregado: 'Entregado' };
+        html += `
+          <div class="order-card">
+            <div class="order-header">
+              <span><i class="fas fa-shopping-bag"></i> Pedido #${order.id}</span>
+              <span class="order-status ${order.status}">${statusLabels[order.status]}</span>
+            </div>
+            <div class="order-body">
+              <p><i class="fas fa-calendar"></i> ${date}</p>
+              <p><i class="fas fa-box"></i> ${items} productos</p>
+              <p class="order-total">Total: $${total.toFixed(2)}</p>
+            </div>
+            ${order.status === 'pendiente' ? `
+              <div class="order-actions">
+                <button class="btn btn-small btn-primary" onclick="updateOrderStatus(${order.id}, 'enviado')"><i class="fas fa-truck"></i> Marcar Enviado</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    });
+  });
+});
+</script>
+
+<div class="modal" id="productDetailModal">
+  <div class="modal-content modal-xlarge">
+    <button class="modal-close" onclick="closeModal('productDetailModal')"><i class="fas fa-times"></i></button>
+    <div id="productDetailContent"></div>
+  </div>
+</div>
+
+</body>
+</html>
